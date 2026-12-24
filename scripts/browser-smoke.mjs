@@ -1,0 +1,65 @@
+// Optional browser verification. The game itself has no package dependencies.
+import assert from 'node:assert/strict';
+import { mkdir } from 'node:fs/promises';
+import { pathToFileURL, fileURLToPath } from 'node:url';
+import { createServer } from '../server.mjs';
+
+const { chromium } = process.env.PLAYWRIGHT_MODULE ? await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href) : await import('playwright');
+const results = new URL('../test-results/', import.meta.url); await mkdir(results, { recursive: true });
+const server = createServer(); await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+const base = `http://127.0.0.1:${server.address().port}`;
+const browser = await chromium.launch({ headless: true, ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}), args: ['--enable-webgl', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const errors = [];
+const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+const page = await context.newPage(); page.on('pageerror', e => errors.push(e.message));
+const shot = (page, name) => page.screenshot({ path: fileURLToPath(new URL(name + '.png', results)), fullPage: true });
+const held = async text => page.waitForFunction(text => document.querySelector('#holding').textContent.toLowerCase().includes(text), text, { timeout: 15000 });
+const use = async (id, holding) => { await page.locator(`[data-station="${id}"]`).click(); await held(holding); };
+try {
+  await page.goto(base); await page.locator('#create-room:enabled').waitFor();
+  assert.equal(await page.locator('#fatal').isVisible(), false, 'WebGL starts');
+  await shot(page, 'desktop-menu');
+  await page.locator('#practice').click(); await page.locator('#hud:visible').waitFor();
+  await page.locator('#dismiss-onboarding').click();
+  await use('plates', 'clean plate'); await use('counter-2', 'empty hands');
+  await use('bun', 'bun'); await use('counter-2', 'empty hands');
+  await use('beef', 'beef'); await use('grill-1', 'empty hands');
+  await page.locator('[data-station="grill-1"].ready').waitFor({ timeout: 12000 });
+  await use('grill-1', 'cooked beef'); await use('counter-2', 'empty hands');
+  await use('counter-2', 'classic burger'); await use('serve', 'empty hands');
+  await page.locator('#served').filter({ hasText: '1 served' }).waitFor();
+  assert.ok(Number((await page.locator('#score').innerText()).replace(/\D/g, '')) >= 70);
+  await shot(page, 'desktop-gameplay');
+  await page.locator('#pause').click(); await page.locator('#pause-dialog[open]').waitFor();
+  await page.locator('#finish-shift').click(); await page.locator('#results-dialog[open]').waitFor();
+  await page.locator('#play-again').click(); await page.locator('.order-card').nth(2).waitFor(); assert.equal(await page.locator('.order-card').count(), 3, 'restart clears old tickets');
+  await page.locator('#pause').click(); await page.locator('#quit').click();
+  await page.locator('[data-players="2"]').click(); await page.locator('#play').click();
+  await page.locator('.crew-chip').nth(1).waitFor(); assert.equal(await page.locator('.crew-chip').count(), 2);
+  await page.locator('#pause').click(); await page.locator('#quit').click();
+  await page.locator('#chef-name').fill('Host'); await page.locator('#create-room').click();
+  await page.locator('#room-dialog[open]').waitFor();
+  const code = (await page.locator('#lobby-code').innerText()).replace(/[^A-Z2-9]/g, '');
+  const guestContext = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const guest = await guestContext.newPage(); guest.on('pageerror', e => errors.push(e.message));
+  await guest.goto(base + '?room=' + code); await guest.locator('#join-dialog[open]').waitFor();
+  await guest.locator('#join-form button').click(); await guest.locator('#room-dialog[open]').waitFor();
+  assert.equal(await guest.locator('#start-room').isEnabled(), false);
+  await page.locator('#start-room').click(); await page.locator('#hud:visible').waitFor(); await guest.locator('#hud:visible').waitFor();
+  await guest.locator('.crew-chip').nth(1).waitFor(); assert.equal(await guest.locator('.crew-chip').count(), 2);
+  await shot(page, 'online-room');
+  await guestContext.close();
+  const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
+  const mobilePage = await mobile.newPage(); mobilePage.on('pageerror', e => errors.push(e.message));
+  await mobilePage.goto(base); await mobilePage.locator('#create-room:enabled').waitFor(); await shot(mobilePage, 'mobile-menu');
+  await mobilePage.locator('#practice').click(); await mobilePage.locator('#hud:visible').waitFor();
+  assert.equal(await mobilePage.locator('#touch-controls').isVisible(), true);
+  await shot(mobilePage, 'mobile-gameplay');
+  const offlinePage = await context.newPage(); offlinePage.on('pageerror', e => errors.push(e.message));
+  await offlinePage.goto(pathToFileURL(fileURLToPath(new URL('../dist/chef-showdown.html', import.meta.url))).href);
+  await offlinePage.locator('#practice').click(); await offlinePage.locator('#hud:visible').waitFor();
+  assert.equal(await offlinePage.locator('#fatal').isVisible(), false, 'offline WebGL build starts');
+  assert.equal(errors.length, 0, 'no browser exceptions: ' + errors.join('; '));
+  console.log('Browser checks passed: real cooking loop, restart, couch co-op, two-browser online room, mobile layouts, standalone offline build.');
+} catch (err) { await shot(page, 'failure'); console.error('Browser exceptions:', errors); throw err; }
+finally { await browser.close(); server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); }

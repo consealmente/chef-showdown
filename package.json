@@ -1,0 +1,15 @@
+{
+  "name": "chef-showdown",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A from-scratch, multiplayer 3D cooking game inspired by the former Discord Activity.",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node --watch server.mjs",
+    "build": "node scripts/build.mjs",
+    "test": "node --test",
+    "check": "node scripts/check.mjs"
+  }
+}

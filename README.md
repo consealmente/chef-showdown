@@ -65,10 +65,10 @@ The tests exercise a complete cooking/serving/washing loop, reachable stations, 
 
 ## Project layout
 
-- `public/game/simulation.js` - shared, deterministic game rules and pathfinding
-- `public/game/scene.js` - dependency-free WebGL renderer and original procedural art
-- `public/game/app.js` - menus, controls, HUD, room client, and browser lifecycle
-- `server.mjs` - static server and authoritative multiplayer rooms
-- `test/` - gameplay and room integration tests
+- `public/game/simulation.js` — shared, deterministic game rules and pathfinding
+- `public/game/scene.js` — dependency-free WebGL renderer and original procedural art
+- `public/game/app.js` — menus, controls, HUD, room client, and browser lifecycle
+- `server.mjs` — static server and authoritative multiplayer rooms
+- `test/` — gameplay and room integration tests
 
 This is an early fan recreation, not the original game or an official Discord/Mojiworks product. It includes one cooperative kitchen. Competitive team modes, sushi kitchens, progression, cosmetics, original audio, and Discord Activity authentication are not implemented yet. No original game assets, recordings, or source code are included.

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#e1deef">
+  <meta name="description" content="A little chaos. A lot of good food. Cook, cooperate, and chase a three-star service in Chef Showdown.">
+  <title>Chef Showdown · Kitchen’s open!</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/game/app.js"></script>
+</head>
+<body>
+  <div id="app">
+    <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+    <main id="stage" aria-label="3D cooking kitchen">
+      <canvas id="kitchen" tabindex="0" aria-label="Kitchen. Move with WASD or arrows; E to pick up, put down, or interact; Shift to dash. You can also click stations."></canvas>
+      <div id="world-labels" aria-label="Kitchen stations"></div>
+    </main>
+    <section id="home" aria-label="Main menu">
+      <header class="home-nav"><a class="wordmark" href="/" aria-label="Chef Showdown home"><span class="brand-icon">♨</span> CHEF SHOWDOWN<span class="build-tag">EARLY ACCESS</span></a><button class="icon-button how-button" aria-label="How to play">?</button></header>
+      <div class="home-content">
+        <p class="eyebrow"><span></span> THE KITCHEN IS OPEN</p>
+        <h1>CHEF<br><em>SHOWDOWN<span class="title-star">✦</span></em></h1>
+        <p class="intro">Good food. Great company.<br>A very questionable amount of chaos.</p>
+        <div class="menu-card">
+          <label class="field-label" for="chef-name">WHAT SHOULD WE CALL YOU?</label>
+          <div class="name-field"><span class="avatar-dot">♨</span><input id="chef-name" maxlength="18" value="Con" autocomplete="nickname" aria-label="Chef name"><span class="field-check">✓</span></div>
+          <div class="local-options" role="group" aria-label="Local player count"><button class="local-choice selected" data-players="1" aria-pressed="true"><span>♙</span> Solo chef</button><button class="local-choice" data-players="2" aria-pressed="false"><span>♙♙</span> Couch co-op</button></div>
+          <button id="play" class="button primary"><span>LET’S COOK</span><span class="button-end">↗</span></button>
+          <button id="practice" class="practice-button">Take it easy in practice <span>→</span></button>
+          <div class="menu-divider"><span>OR BRING THE WHOLE CREW</span></div>
+          <div class="room-actions"><button id="create-room" class="button secondary" disabled>Create a room <span>＋</span></button><button id="join-room" class="button secondary" disabled>Join friends <span>↗</span></button></div>
+          <p class="network-note" id="network-note">Checking online kitchens…</p>
+        </div>
+      </div>
+      <div class="preview-caption"><span class="caption-dot"></span><div><strong>THE BURGER CLUB</strong><span>Your next shift starts here.</span></div><span class="caption-arrow">↗</span></div>
+      <footer class="home-footer"><span>A fan-made kitchen, built from scratch.</span><span>1–4 CHEFS <i>•</i> NO DOWNLOADS <i>•</i> JUST COOKING</span></footer>
+    </section>
+
+    <section id="hud" hidden aria-label="Game controls and status">
+      <header class="game-topbar">
+        <div class="game-brand"><span class="brand-icon">♨</span><strong>CHEF<br>SHOWDOWN</strong></div>
+        <div class="level-title"><span>NOW SERVING AT</span><strong>THE BURGER CLUB</strong></div>
+        <div class="top-actions"><button id="room-code" class="room-code" hidden title="Copy invite link"></button><div id="clock" class="clock">3:00</div><button class="icon-button how-button" aria-label="Recipe book and controls">?</button><button id="pause" class="icon-button" aria-label="Pause game">Ⅱ</button></div>
+      </header>
+      <div class="orders-heading"><span class="live-dot"></span> ORDER UP! <span id="order-count">3 TICKETS</span></div>
+      <div id="orders" class="orders" aria-label="Current orders"></div>
+      <div class="score-panel"><div class="score-top"><span>TEAM SCORE</span><span id="combo" class="combo">FRESH SHIFT</span></div><div id="score" class="score">0<span>PTS</span></div><div class="star-track"><div id="star-fill"></div><span data-star="0">★</span><span data-star="1">★</span><span data-star="2">★</span></div><div class="score-bottom"><span id="served">0 served</span><span id="next-goal">250 to first star</span></div></div>
+      <div id="crew" class="crew" aria-label="Kitchen crew"></div>
+      <div class="interaction-panel"><div id="holding" class="holding"><span class="holding-icon">✋</span><span>Empty hands</span></div><button id="interact-button" class="interact-prompt"><kbd>E</kbd><span id="interaction-hint">Move to a station</span></button><p class="keyboard-hint"><kbd>WASD</kbd> move <i>·</i> <kbd>SHIFT</kbd> dash <i>·</i> click a station to walk & interact</p></div>
+      <div id="touch-controls" class="touch-controls"><div class="dpad"><button data-direction="up" aria-label="Move up">↑</button><button data-direction="left" aria-label="Move left">←</button><button data-direction="down" aria-label="Move down">↓</button><button data-direction="right" aria-label="Move right">→</button></div><div class="touch-actions"><button id="touch-dash" aria-label="Dash">↯</button><button id="touch-interact" aria-label="Interact">E</button></div></div>
+    </section>
+    <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+    <div id="onboarding" class="onboarding" hidden><span>👋</span><div><strong>Your first shift?</strong><p>Grab beef → grill it → put a bun & patty on a plate → serve!</p></div><button id="dismiss-onboarding" aria-label="Dismiss cooking tip">×</button></div>
+
+    <dialog id="help-dialog" class="modal help-modal">
+      <button class="close-modal" data-close aria-label="Close recipe book">×</button><p class="eyebrow">A RECIPE FOR SUCCESS</p><h2>Yes, chef.</h2><p class="modal-description">Work the kitchen together. Match the tickets, watch the grill, and serve everything on a plate.</p>
+      <div class="how-steps"><div><b>01</b><strong>Grab & prep</strong><p>Take ingredients from the back. Chop vegetables at the boards on the left.</p></div><div><b>02</b><strong>Cook & plate</strong><p>Grill beef until the bar turns green. Set a plate on the island and add ready ingredients.</p></div><div><b>03</b><strong>Serve & repeat</strong><p>Bring a matching plate to the striped serving hatch. Wash used plates at the sink.</p></div></div>
+      <h3>The menu</h3><div id="recipe-book" class="recipe-book"></div>
+      <div class="control-reference"><div><strong>PLAYER ONE</strong><p><kbd>WASD</kbd> or <kbd>↑←↓→</kbd> Move</p><p><kbd>E</kbd> or <kbd>SPACE</kbd> Interact · <kbd>SHIFT</kbd> Dash</p></div><div><strong>COUCH CO-OP · PLAYER TWO</strong><p><kbd>↑←↓→</kbd> Move</p><p><kbd>ENTER</kbd> Interact · <kbd>/</kbd> Dash</p></div></div><p class="help-footnote">Click any station to walk there and interact automatically. Chopping and washing continue while you stand still. Practice has no timer or expiring orders.</p>
+    </dialog>
+    <dialog id="join-dialog" class="modal compact-modal"><button class="close-modal" data-close aria-label="Close join room">×</button><p class="eyebrow">SAVE ME AN APRON</p><h2>Join the crew.</h2><p class="modal-description">Get a five-character kitchen code from a friend.</p><form id="join-form"><label class="field-label" for="join-code">KITCHEN CODE</label><input id="join-code" class="code-input" maxlength="5" minlength="5" pattern="[A-HJ-NP-Z2-9a-hj-np-z]{5}" placeholder="ABCDE" required autocomplete="off"><p id="join-error" class="form-error" role="alert"></p><button class="button primary" type="submit">JOIN KITCHEN <span>↗</span></button></form></dialog>
+    <dialog id="room-dialog" class="modal compact-modal"><button id="leave-lobby" class="close-modal" aria-label="Leave kitchen">×</button><p class="eyebrow">EVERY GOOD SHIFT STARTS WITH FRIENDS</p><h2>Aprons on.</h2><p class="modal-description">Share the code or invite link. Up to four chefs can join this kitchen.</p><button id="lobby-code" class="lobby-code" title="Copy invite link">ABCDE <span>↗</span></button><p class="copy-note">CLICK TO COPY INVITE LINK</p><div id="lobby-crew" class="lobby-crew"></div><button id="start-room" class="button primary">OPEN THE KITCHEN <span>↗</span></button><p id="lobby-note" class="network-note">Waiting for the host to start.</p></dialog>
+    <dialog id="pause-dialog" class="modal compact-modal"><p class="eyebrow">TAKE A BREATHER</p><h2>On the back burner.</h2><p id="pause-note" class="modal-description">The kitchen is paused. Your food can wait.</p><button id="resume" class="button primary">BACK TO THE KITCHEN <span>↗</span></button><button id="finish-shift" class="button secondary full-width">Finish this shift</button><button id="quit" class="text-button">Leave kitchen</button></dialog>
+    <dialog id="results-dialog" class="modal compact-modal results-modal"><p class="eyebrow">THAT’S A WRAP</p><div id="result-stars" class="result-stars">☆☆☆</div><h2 id="result-title">Service complete.</h2><div id="result-score" class="result-score">0 <span>PTS</span></div><div id="result-stats" class="result-stats"></div><p id="personal-best" class="personal-best"></p><button id="play-again" class="button primary">ONE MORE SHIFT <span>↗</span></button><button id="results-home" class="text-button">Back to the menu</button></dialog>
+    <div id="fatal" class="fatal" hidden><span>♨</span><h2>The kitchen couldn’t open.</h2><p id="fatal-message"></p><button id="reload" class="button primary">TRY AGAIN ↗</button></div>
+  </div>
+  <noscript>This kitchen needs JavaScript enabled to run.</noscript>
+</body>
+</html>
